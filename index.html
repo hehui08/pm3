@@ -1,0 +1,656 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>英语启蒙跟读宝（含字母版）</title>
+    <style>
+        :root {
+            --primary: #FF9F43;
+            --secondary: #54a0ff;
+            --success: #1dd1a1;
+            --fail: #ff6b6b;
+            --bg: #feca57;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 首页分类 */
+        #home-view {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            height: 100%;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            text-shadow: 2px 2px 0px #ff6b6b;
+            font-size: 1.8rem;
+            margin: 10px 0 20px 0;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding-bottom: 20px;
+        }
+
+        .cat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.1s;
+            border-bottom: 5px solid #ddd;
+        }
+
+        .cat-card:active {
+            transform: scale(0.96);
+            border-bottom: 2px solid #ddd;
+            margin-top: 3px;
+        }
+
+        .cat-icon { font-size: 2.5rem; display: block; margin-bottom: 5px; }
+        .cat-name { font-weight: bold; color: #555; font-size: 1rem; }
+
+        /* 练习页面 */
+        #practice-view {
+            display: none; /* 默认隐藏 */
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            background: #fff;
+        }
+
+        .top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .card-display {
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 0; /* 防止溢出 */
+        }
+
+        .emoji-display { 
+            font-size: 5rem; 
+            margin-bottom: 10px; 
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            line-height: 1.2;
+        }
+        
+        .word-display { 
+            font-size: 3.5rem; 
+            color: #2c3e50; 
+            font-weight: 900; 
+            margin: 5px 0; 
+            word-wrap: break-word;
+            line-height: 1.1;
+        }
+        
+        .sentence-display { 
+            font-size: 1.2rem; 
+            color: #7f8c8d; 
+            margin-top: 5px; 
+            padding: 0 10px;
+        }
+
+        .controls {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .row-btn {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button.action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            cursor: pointer;
+            outline: none;
+            touch-action: manipulation;
+        }
+
+        button.action-btn:active { box-shadow: none; transform: translateY(4px); }
+
+        .btn-slow { background-color: #48dbfb; }
+        .btn-normal { background-color: #2e86de; }
+        .btn-record { background-color: #ff9f43; font-size: 1.2rem; padding: 15px; }
+        .btn-record.listening { background-color: #ff6b6b; animation: pulse 1s infinite; box-shadow: 0 0 15px #ff6b6b; }
+        
+        .stars-area {
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .star { font-size: 2rem; color: #dcdcdc; transition: color 0.3s; }
+        .star.gold { color: #f1c40f; animation: spin 0.5s ease; }
+
+        .feedback-text {
+            height: 25px;
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        /* 动画 */
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- 首页分类视图 -->
+    <div id="home-view">
+        <h1>🦁 英语启蒙乐园 🔤</h1>
+        <div class="category-grid" id="category-container">
+            <!-- JS生成分类 -->
+        </div>
+    </div>
+
+    <!-- 练习视图 -->
+    <div id="practice-view">
+        <div class="top-bar">
+            <button class="back-btn" onclick="goHome()">🏡 返回</button>
+            <div id="progress-text" style="font-weight:bold; color:#888;">1/50</div>
+        </div>
+
+        <div class="card-display">
+            <div class="emoji-display" id="current-emoji"></div>
+            <div class="word-display" id="current-word"></div>
+            <!-- 短句辅助显示 -->
+            <div class="sentence-display" id="current-sentence"></div> 
+        </div>
+
+        <div class="stars-area" id="stars-container">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <div class="feedback-text" id="feedback-msg">点击话筒跟读</div>
+
+        <div class="controls">
+            <div class="row-btn">
+                <!-- 这里的 0.6 代表 0.6倍慢速 -->
+                <button class="action-btn btn-slow" onclick="speakText(0.6)">🐌 慢速</button>
+                <button class="action-btn btn-normal" onclick="speakText(1.0)">🔊 正常</button>
+            </div>
+            <button class="action-btn btn-record" id="record-btn" ontouchstart="startListening()" onmousedown="startListening()">🎤 按住说话</button>
+            <button class="action-btn" style="background:#1dd1a1;" onclick="nextWord()">➡️ 下一个</button>
+        </div>
+    </div>
+
+    <script>
+        // ================= 数据部分 (400+ 词汇/字母/短句) =================
+        const data = {
+            "basics": {
+                icon: "🔤", name: "字母与基础 Basics", items: [
+                    // --- 26个字母 ---
+                    {w:"A", e:"🅰️"}, {w:"B", e:"🅱️"}, {w:"C", e:"🌛"}, {w:"D", e:"🇩"}, {w:"E", e:"📧"},
+                    {w:"F", e:"🎏"}, {w:"G", e:"💪"}, {w:"H", e:"♓"}, {w:"I", e:"ℹ️"}, {w:"J", e:"🗾"},
+                    {w:"K", e:"🎋"}, {w:"L", e:"👢"}, {w:"M", e:"Ⓜ️"}, {w:"N", e:"🎵"}, {w:"O", e:"🅾️"},
+                    {w:"P", e:"🅿️"}, {w:"Q", e:"🍭"}, {w:"R", e:"®️"}, {w:"S", e:"🐍"}, {w:"T", e:"✝️"},
+                    {w:"U", e:"⛎"}, {w:"V", e:"✌️"}, {w:"W", e:"〰️"}, {w:"X", e:"❌"}, {w:"Y", e:"💴"},
+                    {w:"Z", e:"💤"},
+                    // --- 基础词汇 ---
+                    {w:"Red", e:"🔴"}, {w:"Orange", e:"🟠"}, {w:"Yellow", e:"🟡"}, {w:"Green", e:"🟢"}, {w:"Blue", e:"🔵"},
+                    {w:"Purple", e:"🟣"}, {w:"Black", e:"⚫"}, {w:"White", e:"⚪"}, {w:"Brown", e:"🟤"}, {w:"Heart", e:"❤️"},
+                    {w:"Zero", e:"0️⃣"}, {w:"One", e:"1️⃣"}, {w:"Two", e:"2️⃣"}, {w:"Three", e:"3️⃣"}, {w:"Four", e:"4️⃣"},
+                    {w:"Five", e:"5️⃣"}, {w:"Six", e:"6️⃣"}, {w:"Seven", e:"7️⃣"}, {w:"Eight", e:"8️⃣"}, {w:"Nine", e:"9️⃣"},
+                    {w:"Ten", e:"🔟"}, {w:"Hundred", e:"💯"}, {w:"Up", e:"⬆️"}, {w:"Down", e:"⬇️"}, {w:"Left", e:"⬅️"},
+                    {w:"Right", e:"➡️"}, {w:"Circle", e:"⭕"}, {w:"Cross", e:"❌"}, {w:"Plus", e:"➕"}, {w:"Minus", e:"➖"},
+                    {w:"Check", e:"✔️"}, {w:"Music", e:"🎵"}, {w:"Sound", e:"🔊"}, {w:"Mute", e:"🔇"}, {w:"Bell", e:"🔔"},
+                    {w:"Time", e:"⏲️"}, {w:"Clock", e:"⏰"}, {w:"Calendar", e:"📅"}, {w:"Day", e:"🌞"}, {w:"Night", e:"🌚"},
+                    {w:"Hot", e:"🔥"}, {w:"Cold", e:"🧊"}, {w:"Fast", e:"🚀"}, {w:"Slow", e:"🐌"}, {w:"Big", e:"🐘"},
+                    {w:"Small", e:"🐜"}, {w:"New", e:"✨"}, {w:"Old", e:"👴"}, {w:"Good", e:"👍"}, {w:"Bad", e:"👎"}
+                ]
+            },
+            "animals": {
+                icon: "🐼", name: "动物 Animals", items: [
+                    {w:"Dog", e:"🐶"}, {w:"Cat", e:"🐱"}, {w:"Mouse", e:"🐭"}, {w:"Hamster", e:"🐹"}, {w:"Rabbit", e:"🐰"},
+                    {w:"Fox", e:"🦊"}, {w:"Bear", e:"🐻"}, {w:"Panda", e:"🐼"}, {w:"Koala", e:"🐨"}, {w:"Tiger", e:"🐯"},
+                    {w:"Lion", e:"🦁"}, {w:"Cow", e:"🐮"}, {w:"Pig", e:"🐷"}, {w:"Frog", e:"🐸"}, {w:"Monkey", e:"🐵"},
+                    {w:"Chicken", e:"🐔"}, {w:"Penguin", e:"🐧"}, {w:"Bird", e:"🐦"}, {w:"Duck", e:"🦆"}, {w:"Eagle", e:"🦅"},
+                    {w:"Owl", e:"🦉"}, {w:"Bat", e:"🦇"}, {w:"Wolf", e:"🐺"}, {w:"Horse", e:"🐴"}, {w:"Unicorn", e:"🦄"},
+                    {w:"Bee", e:"🐝"}, {w:"Bug", e:"🐛"}, {w:"Butterfly", e:"🦋"}, {w:"Snail", e:"🐌"}, {w:"Beetle", e:"🐞"},
+                    {w:"Ant", e:"🐜"}, {w:"Mosquito", e:"🦟"}, {w:"Spider", e:"🕷"}, {w:"Turtle", e:"🐢"}, {w:"Snake", e:"🐍"},
+                    {w:"Lizard", e:"🦎"}, {w:"Octopus", e:"🐙"}, {w:"Squid", e:"🦑"}, {w:"Shrimp", e:"🦐"}, {w:"Lobster", e:"🦞"},
+                    {w:"Crab", e:"🦀"}, {w:"Fish", e:"🐠"}, {w:"Dolphin", e:"🐬"}, {w:"Shark", e:"🦈"}, {w:"Whale", e:"🐳"},
+                    {w:"Crocodile", e:"🐊"}, {w:"Leopard", e:"🐆"}, {w:"Zebra", e:"🦓"}, {w:"Gorilla", e:"🦍"}, {w:"Elephant", e:"🐘"},
+                    {w:"Hippo", e:"🦛"}, {w:"Rhino", e:"🦏"}, {w:"Camel", e:"🐪"}, {w:"Giraffe", e:"🦒"}, {w:"Kangaroo", e:"🦘"}
+                ]
+            },
+            "food": {
+                icon: "🍔", name: "食物 Food", items: [
+                    {w:"Apple", e:"🍎"}, {w:"Pear", e:"🍐"}, {w:"Orange", e:"🍊"}, {w:"Lemon", e:"🍋"}, {w:"Banana", e:"🍌"},
+                    {w:"Watermelon", e:"🍉"}, {w:"Grape", e:"🍇"}, {w:"Strawberry", e:"🍓"}, {w:"Melon", e:"🍈"}, {w:"Cherry", e:"🍒"},
+                    {w:"Peach", e:"🍑"}, {w:"Mango", e:"🥭"}, {w:"Pineapple", e:"🍍"}, {w:"Coconut", e:"🥥"}, {w:"Kiwi", e:"🥝"},
+                    {w:"Tomato", e:"🍅"}, {w:"Avocado", e:"🥑"}, {w:"Eggplant", e:"🍆"}, {w:"Potato", e:"🥔"}, {w:"Carrot", e:"🥕"},
+                    {w:"Corn", e:"🌽"}, {w:"Chili", e:"🌶"}, {w:"Cucumber", e:"🥒"}, {w:"Broccoli", e:"🥦"}, {w:"Mushroom", e:"🍄"},
+                    {w:"Peanut", e:"🥜"}, {w:"Bread", e:"🍞"}, {w:"Croissant", e:"🥐"}, {w:"Baguette", e:"🥖"}, {w:"Pancake", e:"🥞"},
+                    {w:"Cheese", e:"🧀"}, {w:"Meat", e:"🍖"}, {w:"Chicken", e:"🍗"}, {w:"Bacon", e:"🥓"}, {w:"Hamburger", e:"🍔"},
+                    {w:"Fries", e:"🍟"}, {w:"Pizza", e:"🍕"}, {w:"Hot Dog", e:"🌭"}, {w:"Sandwich", e:"🥪"}, {w:"Taco", e:"🌮"},
+                    {w:"Egg", e:"🥚"}, {w:"Popcorn", e:"🍿"}, {w:"Rice", e:"🍚"}, {w:"Noodle", e:"🍜"}, {w:"Sushi", e:"🍣"},
+                    {w:"Ice Cream", e:"🍦"}, {w:"Donut", e:"🍩"}, {w:"Cookie", e:"🍪"}, {w:"Cake", e:"🍰"}, {w:"Chocolate", e:"🍫"},
+                    {w:"Candy", e:"🍬"}, {w:"Lollipop", e:"🍭"}, {w:"Milk", e:"🥛"}, {w:"Coffee", e:"☕"}, {w:"Tea", e:"🍵"},
+                    {w:"Juice", e:"🧃"}, {w:"Beer", e:"🍺"}, {w:"Wine", e:"🍷"}, {w:"Cocktail", e:"🍸"}, {w:"Honey", e:"🍯"}
+                ]
+            },
+            "family_body": {
+                icon: "👨‍👩‍👧", name: "身体与家庭 Body", items: [
+                    {w:"Baby", e:"👶"}, {w:"Boy", e:"👦"}, {w:"Girl", e:"👧"}, {w:"Man", e:"👨"}, {w:"Woman", e:"👩"},
+                    {w:"Grandma", e:"👵"}, {w:"Grandpa", e:"👴"}, {w:"Police", e:"👮"}, {w:"Doctor", e:"👨‍⚕️"}, {w:"Teacher", e:"👩‍🏫"},
+                    {w:"Farmer", e:"👨‍🌾"}, {w:"Chef", e:"👨‍🍳"}, {w:"Student", e:"👩‍🎓"}, {w:"Singer", e:"🎤"}, {w:"Artist", e:"🎨"},
+                    {w:"Eye", e:"👁"}, {w:"Ear", e:"👂"}, {w:"Nose", e:"👃"}, {w:"Mouth", e:"👄"}, {w:"Tooth", e:"🦷"},
+                    {w:"Tongue", e:"👅"}, {w:"Hand", e:"✋"}, {w:"Finger", e:"👆"}, {w:"Fist", e:"👊"}, {w:"Arm", e:"💪"},
+                    {w:"Leg", e:"🦵"}, {w:"Foot", e:"🦶"}, {w:"Brain", e:"🧠"}, {w:"Bone", e:"🦴"}, {w:"Heart", e:"❤️"},
+                    {w:"Hair", e:"💇"}, {w:"Face", e:"😀"}, {w:"Smile", e:"😊"}, {w:"Cry", e:"😭"}, {w:"Angry", e:"😠"},
+                    {w:"Sleep", e:"😴"}, {w:"Sick", e:"🤒"}, {w:"Cold", e:"🥶"}, {w:"Hot", e:"🥵"}, {w:"Thinking", e:"🤔"},
+                    {w:"Love", e:"🤟"}, {w:"Clap", e:"👏"}, {w:"Shake Hands", e:"🤝"}, {w:"Hug", e:"🤗"}, {w:"Kiss", e:"💋"},
+                    {w:"Run", e:"🏃"}, {w:"Walk", e:"🚶"}, {w:"Dance", e:"💃"}, {w:"Jump", e:"⛹️"}, {w:"Swim", e:"🏊"}
+                ]
+            },
+            "nature_places": {
+                icon: "🌳", name: "自然与地点 Nature", items: [
+                    {w:"Sun", e:"☀️"}, {w:"Moon", e:"🌙"}, {w:"Star", e:"⭐"}, {w:"Cloud", e:"☁️"}, {w:"Rain", e:"🌧"},
+                    {w:"Snow", e:"❄️"}, {w:"Wind", e:"💨"}, {w:"Lightning", e:"⚡"}, {w:"Fire", e:"🔥"}, {w:"Water", e:"💧"},
+                    {w:"Ocean", e:"🌊"}, {w:"Mountain", e:"⛰️"}, {w:"Volcano", e:"🌋"}, {w:"Camping", e:"⛺"}, {w:"Tree", e:"🌳"},
+                    {w:"Flower", e:"🌸"}, {w:"Rose", e:"🌹"}, {w:"Sunflower", e:"🌻"}, {w:"Leaf", e:"🍃"}, {w:"Cactus", e:"🌵"},
+                    {w:"Earth", e:"🌍"}, {w:"Map", e:"🗺️"}, {w:"Compass", e:"🧭"}, {w:"House", e:"🏠"}, {w:"Garden", e:"🏡"},
+                    {w:"Office", e:"🏢"}, {w:"School", e:"🏫"}, {w:"Hospital", e:"🏥"}, {w:"Bank", e:"🏦"}, {w:"Shop", e:"🏪"},
+                    {w:"Hotel", e:"🏨"}, {w:"Church", e:"⛪"}, {w:"Mosque", e:"🕌"}, {w:"Temple", e:"🏛️"}, {w:"Castle", e:"🏰"},
+                    {w:"City", e:"🏙️"}, {w:"Park", e:"🏞️"}, {w:"Stadium", e:"🏟️"}, {w:"Bridge", e:"🌉"}, {w:"Beach", e:"🏖️"},
+                    {w:"Island", e:"🏝️"}, {w:"Desert", e:"🏜️"}, {w:"Road", e:"🛣️"}, {w:"Railway", e:"🛤️"}, {w:"Airport", e:"✈️"},
+                    {w:"Fountain", e:"⛲"}, {w:"Tent", e:"⛺"}, {w:"Factory", e:"🏭"}, {w:"Farm", e:"🚜"}, {w:"Zoo", e:"🦁"}
+                ]
+            },
+            "objects": {
+                icon: "🎒", name: "物品 Objects", items: [
+                    {w:"Watch", e:"⌚"}, {w:"Phone", e:"📱"}, {w:"Computer", e:"💻"}, {w:"Camera", e:"📷"}, {w:"Television", e:"📺"},
+                    {w:"Battery", e:"🔋"}, {w:"Light", e:"💡"}, {w:"Book", e:"📖"}, {w:"Pencil", e:"✏️"}, {w:"Pen", e:"🖊️"},
+                    {w:"Scissors", e:"✂️"}, {w:"Key", e:"🔑"}, {w:"Hammer", e:"🔨"}, {w:"Tool", e:"🔧"}, {w:"Gun", e:"🔫"},
+                    {w:"Bomb", e:"💣"}, {w:"Shield", e:"🛡️"}, {w:"Bed", e:"🛏️"}, {w:"Chair", e:"🪑"}, {w:"Toilet", e:"🚽"},
+                    {w:"Shower", e:"🚿"}, {w:"Bath", e:"🛁"}, {w:"Soap", e:"🧼"}, {w:"Sponge", e:"🧽"}, {w:"Broom", e:"🧹"},
+                    {w:"Basket", e:"🧺"}, {w:"Door", e:"🚪"}, {w:"Mirror", e:"🪞"}, {w:"Window", e:"🪟"}, {w:"Table", e:"🧱"},
+                    {w:"Umbrella", e:"☂️"}, {w:"Balloon", e:"🎈"}, {w:"Gift", e:"🎁"}, {w:"Doll", e:"🎎"}, {w:"Kite", e:"🪁"},
+                    {w:"Ball", e:"⚽"}, {w:"Ring", e:"💍"}, {w:"Lipstick", e:"💄"}, {w:"Bag", e:"👜"}, {w:"Shirt", e:"👕"},
+                    {w:"Jeans", e:"👖"}, {w:"Dress", e:"👗"}, {w:"Sock", e:"🧦"}, {w:"Shoe", e:"👞"}, {w:"Glasses", e:"👓"},
+                    {w:"Hat", e:"🧢"}, {w:"Crown", e:"👑"}, {w:"Helmet", e:"⛑️"}, {w:"Money", e:"💰"}, {w:"Card", e:"💳"}
+                ]
+            },
+            "transport": {
+                icon: "🚗", name: "交通 Transport", items: [
+                    {w:"Car", e:"🚗"}, {w:"Taxi", e:"🚕"}, {w:"Bus", e:"🚌"}, {w:"Trolley", e:"🚎"}, {w:"Race Car", e:"🏎️"},
+                    {w:"Police Car", e:"🚓"}, {w:"Ambulance", e:"🚑"}, {w:"Fire Truck", e:"🚒"}, {w:"Van", e:"🚚"}, {w:"Truck", e:"🚛"},
+                    {w:"Tractor", e:"🚜"}, {w:"Scooter", e:"🛵"}, {w:"Bike", e:"🚲"}, {w:"Train", e:"🚂"}, {w:"Subway", e:"🚇"},
+                    {w:"Bullet Train", e:"🚄"}, {w:"Tram", e:"🚋"}, {w:"Airplane", e:"✈️"}, {w:"Helicopter", e:"🚁"}, {w:"Rocket", e:"🚀"},
+                    {w:"UFO", e:"🛸"}, {w:"Boat", e:"⛵"}, {w:"Ship", e:"🚢"}, {w:"Canoe", e:"🛶"}, {w:"Speedboat", e:"🚤"},
+                    {w:"Traffic Light", e:"🚦"}, {w:"Stop Sign", e:"🛑"}, {w:"Gas Station", e:"⛽"}, {w:"Wheel", e:"🎡"}, {w:"Ticket", e:"🎫"},
+                    {w:"Passport", e:"🛂"}, {w:"Luggage", e:"🧳"}, {w:"Seat", e:"💺"}, {w:"Anchor", e:"⚓"}, {w:"Hook", e:"🪝"},
+                    {w:"Crane", e:"🏗️"}, {w:"Engine", e:"🚂"}, {w:"Parachute", e:"🪂"}, {w:"Sled", e:"🛷"}, {w:"Skateboard", e:"🛹"}
+                ]
+            },
+            "sentences": {
+                icon: "🗣️", name: "短句 Phrases", items: [
+                    {w:"Hello", e:"👋"}, {w:"Good morning", e:"🌅"}, {w:"Good night", e:"🛌"}, {w:"Thank you", e:"🙏"}, {w:"I am sorry", e:"🙇"},
+                    {w:"Yes please", e:"🙆"}, {w:"No thanks", e:"🙅"}, {w:"Help me", e:"🆘"}, {w:"I love you", e:"❤️"}, {w:"Happy Birthday", e:"🎂"},
+                    {w:"How are you", e:"❓"}, {w:"I am fine", e:"👌"}, {w:"What is this", e:"🤔"}, {w:"My name is...", e:"📛"}, {w:"Nice to meet you", e:"🤝"},
+                    {w:"See you later", e:"👋"}, {w:"Excuse me", e:"🙋"}, {w:"Good job", e:"👍"}, {w:"Let's go", e:"🏃"}, {w:"Stop it", e:"🛑"},
+                    {w:"I like apple", e:"🍎"}, {w:"I like dog", e:"🐶"}, {w:"It is a cat", e:"🐱"}, {w:"Look at me", e:"👀"}, {w:"Listen to me", e:"👂"},
+                    {w:"Open the door", e:"🚪"}, {w:"Close the window", e:"🪟"}, {w:"Wash your hands", e:"🧼"}, {w:"Eat your food", e:"🍽️"}, {w:"Drink water", e:"💧"},
+                    {w:"Go to sleep", e:"💤"}, {w:"Wake up", e:"⏰"}, {w:"Stand up", e:"🧍"}, {w:"Sit down", e:"🪑"}, {w:"Run fast", e:"🏃💨"},
+                    {w:"Be happy", e:"😊"}, {w:"Do not cry", e:"😢"}, {w:"It is raining", e:"🌧️"}, {w:"The sun is hot", e:"☀️"}, {w:"I am hungry", e:"🤤"},
+                    {w:"I am thirsty", e:"🥤"}, {w:"Where are you", e:"🗺️"}, {w:"Come here", e:"👇"}, {w:"Go away", e:"👉"}, {w:"Play with me", e:"🧸"},
+                    {w:"Read a book", e:"📖"}, {w:"Draw a picture", e:"🎨"}, {w:"Sing a song", e:"🎤"}, {w:"Dance with me", e:"💃"}, {w:"Clean up", e:"🧹"}
+                ]
+            }
+        };
+
+        // ================= 程序逻辑 =================
+
+        let currentCategory = [];
+        let currentIndex = 0;
+        let recognition;
+        let audioContext = null;
+
+        // 初始化
+        window.onload = function() {
+            initHome();
+            initSpeech();
+        };
+
+        // 1. 生成首页
+        function initHome() {
+            const container = document.getElementById('category-container');
+            container.innerHTML = ''; // 清空
+            for (let key in data) {
+                const cat = data[key];
+                const div = document.createElement('div');
+                div.className = 'cat-card';
+                div.innerHTML = `<span class="cat-icon">${cat.icon}</span><span class="cat-name">${cat.name}</span>`;
+                div.onclick = () => startPractice(cat.items);
+                container.appendChild(div);
+            }
+        }
+
+        // 2. 练习逻辑
+        function startPractice(items) {
+            // 随机打乱数组
+            currentCategory = [...items].sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            
+            document.getElementById('home-view').style.display = 'none';
+            document.getElementById('practice-view').style.display = 'flex';
+            
+            loadCard();
+            
+            // 初始化音频上下文（用于音效，需要用户交互后才能解锁）
+            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function goHome() {
+            document.getElementById('practice-view').style.display = 'none';
+            document.getElementById('home-view').style.display = 'flex';
+            stopSpeaking();
+        }
+
+        function loadCard() {
+            if (currentIndex >= currentCategory.length) {
+                // 完成所有
+                playSystemSound('win');
+                alert("🎉 太棒了！你完成了这一组练习！");
+                goHome();
+                return;
+            }
+
+            const item = currentCategory[currentIndex];
+            document.getElementById('current-emoji').innerText = item.e;
+            document.getElementById('current-word').innerText = item.w;
+            
+            // 如果是长句子，字体调小
+            if (item.w.length > 12) {
+                document.getElementById('current-word').style.fontSize = "2rem";
+            } else if (item.w.length > 6) {
+                document.getElementById('current-word').style.fontSize = "2.5rem";
+            } else {
+                document.getElementById('current-word').style.fontSize = "3.5rem";
+            }
+
+            document.getElementById('progress-text').innerText = `${currentIndex + 1} / ${currentCategory.length}`;
+            
+            // 重置评分
+            resetStars();
+            document.getElementById('feedback-msg').innerText = "点击话筒跟读";
+            document.getElementById('feedback-msg').style.color = "#54a0ff";
+
+            // 自动播放一次 (使用慢速0.6作为默认，或者正常速度，这里设定为正常)
+            setTimeout(() => speakText(1.0), 400);
+        }
+
+        function nextWord() {
+            stopSpeaking();
+            currentIndex++;
+            loadCard();
+        }
+
+        // 3. 语音合成 (TTS)
+        function speakText(rate) {
+            stopSpeaking(); // 停止之前的发音
+            const text = currentCategory[currentIndex].w;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; // 美式英语
+            utterance.rate = rate; // 语速 (0.6 为慢速)
+            utterance.pitch = 1.1; // 稍微提高音调，听起来更有活力
+            
+            // 尝试选择更好的语音包
+            const voices = window.speechSynthesis.getVoices();
+            // 优先找 Google US English 或 Apple Samantha
+            const preferredVoice = voices.find(v => v.name.includes("Google US") || v.name.includes("Samantha"));
+            if (preferredVoice) utterance.voice = preferredVoice;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // 4. 语音识别 (STT)
+        function initSpeech() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+
+                recognition.onstart = function() {
+                    document.getElementById('record-btn').classList.add('listening');
+                    document.getElementById('feedback-msg').innerText = "正在听...";
+                };
+
+                recognition.onend = function() {
+                    document.getElementById('record-btn').classList.remove('listening');
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    const confidence = event.results[0][0].confidence; // 0-1
+                    checkResult(transcript, confidence);
+                };
+
+                recognition.onerror = function(event) {
+                    document.getElementById('feedback-msg').innerText = "没听清，再试一次";
+                    playSystemSound('fail');
+                };
+            } else {
+                // 部分浏览器不支持
+            }
+        }
+
+        function startListening() {
+            // 如果正在播放声音，先停止
+            stopSpeaking();
+            
+            if (recognition) {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    recognition.stop();
+                }
+            } else {
+                alert("您的浏览器不支持语音识别(STT)，请使用 Chrome (Android) 或 Safari (iOS)。");
+            }
+        }
+
+        // 5. 评分逻辑
+        function checkResult(userSay, confidence) {
+            const target = currentCategory[currentIndex].w.toLowerCase().replace(/[.,!?]/g, '').trim();
+            const said = userSay.toLowerCase().replace(/[.,!?]/g, '').trim();
+            
+            document.getElementById('feedback-msg').innerText = `听到: "${userSay}"`;
+
+            // 简单评分算法
+            let score = 0;
+            
+            if (said === target) {
+                score = 5;
+            } else if (said.includes(target) || target.includes(said)) {
+                // 包含关系
+                score = 4;
+            } else {
+                // 对于单字母，如果长度一样且不同，直接给低分
+                // 对于单词，计算相似度
+                if (target.length === 1) {
+                    // 字母必须准确
+                    score = said === target ? 5 : 1;
+                } else {
+                    // 比较相似度
+                    let matches = 0;
+                    for(let i=0; i<Math.min(said.length, target.length); i++) {
+                        if(said[i] === target[i]) matches++;
+                    }
+                    const ratio = matches / target.length;
+                    if (ratio > 0.7) score = 3;
+                    else if (ratio > 0.4) score = 2;
+                    else score = 1;
+                }
+            }
+
+            showStars(score);
+        }
+
+        function showStars(count) {
+            const stars = document.querySelectorAll('.star');
+            stars.forEach(s => {
+                s.classList.remove('gold');
+                s.innerText = '★';
+            });
+
+            let i = 0;
+            // 快速播放星星动画
+            if (count > 0) {
+                const interval = setInterval(() => {
+                    if (i < count) {
+                        stars[i].classList.add('gold');
+                        playNote(400 + (i * 100), 0.05);
+                        i++;
+                    } else {
+                        clearInterval(interval);
+                        finishScoring(count);
+                    }
+                }, 150);
+            } else {
+                finishScoring(0);
+            }
+        }
+
+        function finishScoring(score) {
+            const feedback = document.getElementById('feedback-msg');
+            if (score >= 4) {
+                feedback.innerText = "🌟 Awesome! 太棒了！";
+                feedback.style.color = "#1dd1a1";
+                playSystemSound('win');
+                speakEncouragement(true);
+            } else if (score >= 2) {
+                feedback.innerText = "👍 Good try! 不错！";
+                feedback.style.color = "#feca57";
+                playSystemSound('fail'); // 中等也放一点声音
+            } else {
+                feedback.innerText = "💪 Try again! 加油！";
+                feedback.style.color = "#ff6b6b";
+                playSystemSound('fail');
+                speakEncouragement(false);
+            }
+        }
+
+        function resetStars() {
+            const stars = document.querySelectorAll('.star');
+            stars.forEach(s => s.classList.remove('gold'));
+        }
+
+        function speakEncouragement(isGood) {
+            setTimeout(() => {
+                const goodPhrases = ["Good job!", "Amazing!", "Well done!", "Great!", "Super!"];
+                const tryPhrases = ["Try again.", "Don't give up.", "You can do it.", "Almost there."];
+                
+                const text = isGood 
+                    ? goodPhrases[Math.floor(Math.random() * goodPhrases.length)]
+                    : tryPhrases[Math.floor(Math.random() * tryPhrases.length)];
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 1.2;
+                window.speechSynthesis.speak(utterance);
+            }, 1000); 
+        }
+
+        // 6. 音效合成 (Web Audio API)
+        function playNote(freq, duration) {
+            if (!audioContext) return;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.frequency.value = freq;
+            osc.type = 'sine';
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + duration);
+            osc.stop(audioContext.currentTime + duration);
+        }
+
+        function playSystemSound(type) {
+            if (!audioContext) return;
+            const now = audioContext.currentTime;
+            if (type === 'win') {
+                playNote(523.25, 0.1); // C5
+                setTimeout(() => playNote(659.25, 0.1), 100); // E5
+                setTimeout(() => playNote(783.99, 0.2), 200); // G5
+            } else {
+                playNote(300, 0.1);
+                setTimeout(() => playNote(200, 0.3), 150);
+            }
+        }
+
+    </script>
+</body>
+</html>
